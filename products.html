@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products – NutriLux Dry Fruits</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Georgia, serif; background: #fdf8f3; color: #2d1a0e; }
+
+    /* NAV */
+    nav {
+      background: #1a0e06;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo { color: #f5e6c8; text-decoration: none; font-size: 1.4rem; font-weight: bold; }
+    .nav-logo span { color: #d4a017; }
+    .nav-links { display: flex; gap: 20px; list-style: none; align-items: center; }
+    .nav-links a { color: #f5e6c8; text-decoration: none; font-size: 0.88rem; }
+    .nav-links a:hover { color: #d4a017; }
+
+    /* CART ICON IN NAV */
+    .cart-nav-btn {
+      background: none;
+      border: 2px solid #d4a017;
+      color: #d4a017;
+      padding: 6px 14px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .cart-nav-btn:hover { background: #d4a017; color: #1a0e06; }
+    .cart-count-badge {
+      background: #d4a017;
+      color: #1a0e06;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+    }
+
+    /* PAGE BANNER */
+    .page-banner {
+      background: linear-gradient(135deg, #2d1a0e, #5c3317);
+      color: #f5e6c8;
+      text-align: center;
+      padding: 50px 20px;
+    }
+    .page-banner h1 { font-size: 2.2rem; margin-bottom: 10px; }
+    .page-banner h1 span { color: #d4a017; }
+    .page-banner p { color: #c9a97a; font-size: 1rem; }
+
+    /* FILTER TABS */
+    .filter-section {
+      background: #fff;
+      padding: 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      border-radius: 50px;
+      padding: 9px 22px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border: 2px solid #A0522D;
+      background: none;
+      color: #A0522D;
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: #d4a017;
+      border-color: #d4a017;
+      color: #fff;
+    }
+
+    /* SECTIONS */
+    .bg-cream { background: #fdf3e7; padding: 40px 30px; }
+    .bg-white { background: #fff; padding: 40px 30px; }
+    .section-title { text-align: center; font-size: 1.7rem; color: #2d1a0e; }
+    .gold-line { display: block; width: 60px; height: 3px; background: #d4a017; margin: 10px auto; }
+
+    /* CARDS GRID */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 24px;
+      margin-top: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(0,0,0,0.14); }
+    .card-img { width: 100%; height: 170px; object-fit: cover; }
+    .card-body { padding: 14px; }
+    .card-tag {
+      background: #d4a017;
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 50px;
+      display: inline-block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+    .card-body h3 { font-size: 1rem; margin-bottom: 6px; color: #2d1a0e; }
+    .card-body p { font-size: 0.83rem; color: #6b4226; margin-bottom: 12px; line-height: 1.5; }
+    .card-price { font-weight: bold; color: #a0522d; font-size: 0.92rem; }
+
+    /* ADD TO CART BUTTON */
+    .add-to-cart-btn {
+      background: #d4a017;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .add-to-cart-btn:hover { background: #b8890f; }
+    .add-to-cart-btn:active { transform: scale(0.95); }
+    .add-to-cart-btn.added {
+      background: #4caf50;
+    }
+
+    /* ===== CART SIDEBAR ===== */
+    .cart-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 200;
+    }
+    .cart-overlay.open { display: block; }
+
+    .cart-sidebar {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: 380px;
+      max-width: 95vw;
+      height: 100vh;
+      background: #fff;
+      z-index: 201;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.3s ease;
+      box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+    }
+    .cart-sidebar.open { right: 0; }
+
+    .cart-header {
+      background: #1a0e06;
+      color: #f5e6c8;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cart-header h3 { font-size: 1.1rem; }
+    .cart-close-btn {
+      background: none;
+      border: none;
+      color: #f5e6c8;
+      font-size: 1.6rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .cart-close-btn:hover { color: #d4a017; }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .cart-empty {
+      text-align: center;
+      color: #aaa;
+      padding: 60px 20px;
+      font-size: 0.95rem;
+    }
+    .cart-empty span { font-size: 3rem; display: block; margin-bottom: 12px; }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0e8dd;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-weight: bold; font-size: 0.9rem; color: #2d1a0e; }
+    .cart-item-price { font-size: 0.82rem; color: #a0522d; margin-top: 2px; }
+    .cart-qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #d4a017;
+      background: none;
+      color: #d4a017;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .qty-btn:hover { background: #d4a017; color: #fff; }
+    .qty-num { font-weight: bold; font-size: 0.95rem; min-width: 20px; text-align: center; }
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #ccc;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .remove-btn:hover { color: #e53935; }
+
+    .cart-footer {
+      padding: 16px 20px;
+      border-top: 2px solid #f0e8dd;
+      background: #fdf8f3;
+    }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: #2d1a0e;
+      margin-bottom: 14px;
+    }
+    .cart-total span:last-child { color: #a0522d; }
+    .checkout-btn {
+      width: 100%;
+      background: #d4a017;
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .checkout-btn:hover { background: #b8890f; }
+    .clear-cart-btn {
+      width: 100%;
+      background: none;
+      border: 1px solid #ddd;
+      color: #888;
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.2s;
+    }
+    .clear-cart-btn:hover { border-color: #e53935; color: #e53935; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #2d1a0e;
+      color: #f5e6c8;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      z-index: 300;
+      transition: transform 0.3s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* FOOTER */
+    footer { background: #1a0e06; color: #f5e6c8; padding: 40px 30px 20px; }
+    .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 30px; margin-bottom: 30px; }
+    .footer-grid h4 { color: #d4a017; margin-bottom: 12px; }
+    .footer-grid ul { list-style: none; }
+    .footer-grid ul li { margin-bottom: 8px; }
+    .footer-grid a { color: #c9a97a; text-decoration: none; font-size: 0.88rem; }
+    .footer-grid a:hover { color: #d4a017; }
+    .footer-bottom { text-align: center; color: #6b4226; font-size: 0.82rem; border-top: 1px solid #2d1a0e; padding-top: 16px; }
+
+    @media(max-width: 600px) {
+      .nav-links { display: none; }
+      .cards-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h3>🛒 Aapki Cart</h3>
+    <button class="cart-close-btn" onclick="closeCart()">×</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty" id="cartEmpty">
+      <span>🛒</span>
+      Cart khali hai!<br>
+      <small>Koi product add karein.</small>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="cart-total">
+      <span>Total:</span>
+      <span id="cartTotal">Rs. 0</span>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">✓ Order Karein</button>
+    <button class="clear-cart-btn" onclick="clearCart()">Cart Khali Karein</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">Nutri<span>Lux</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="products.html">Products</a></li>
+    <li><a href="nutrition.html">Nutrition</a></li>
+    <li><a href="offers.html">Offers</a></li>
+    <li><a href="gift-packs.html">Gift Packs</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="sitemap.html">Sitemap</a></li>
+  </ul>
+  <button class="cart-nav-btn" onclick="openCart()">
+    🛒 Cart <span class="cart-count-badge" id="cartBadge">0</span>
+  </button>
+</nav>
+
+<!-- PAGE BANNER -->
+<div class="page-banner">
+  <h1>Our <span>Products</span></h1>
+  <p>Hand-picked, natural, and premium quality dry fruits for every taste.</p>
+</div>
+
+<!-- FILTER TABS -->
+<div class="filter-section">
+  <button class="filter-btn active" onclick="filterCards('all', this)">All</button>
+  <button class="filter-btn" onclick="filterCards('nuts', this)">Nuts</button>
+  <button class="filter-btn" onclick="filterCards('dried', this)">Dried Fruits</button>
+  <button class="filter-btn" onclick="filterCards('seeds', this)">Seeds & Berries</button>
+</div>
+
+<!-- NUTS -->
+<section class="bg-cream" data-category="nuts">
+  <h2 class="section-title">Nuts Collection</h2>
+  <span class="gold-line"></span><br>
+  <div class="cards-grid">
+
+    <div class="card" data-category="nuts">
+      <img src="./pic/images.jfif" alt="Almonds" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Best Seller</span>
+        <h3>Kashmiri Almonds</h3>
+        <p>Rich in Vitamin E, protein and healthy fats. Great for skin and brain health.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,200 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Kashmiri Almonds', 1200)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="nuts">
+      <img src="./pic/images (1).jfif" alt="Walnuts" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Popular</span>
+        <h3>Hunza Walnuts</h3>
+        <p>Omega-3 rich walnuts from high-altitude Hunza farms. Ideal for brain and heart.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 950 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Hunza Walnuts', 950)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="nuts">
+      <img src="./pic/GlazedChestnuts_JGH.jpg" alt="Chestnuts" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Premium</span>
+        <h3>Chestnuts</h3>
+        <p>Rich in vitamin C and potassium — a delicious and nutritious snack.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,800 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Chestnuts', 1800)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="nuts">
+      <img src="./pic/betel nuts.jpg" alt="Betel Nuts" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Premium</span>
+        <h3>Betel Nuts</h3>
+        <p>Rich in protein and fiber — a healthy snack for any time of day.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,800 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Betel Nuts', 1800)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="nuts">
+      <img src="./pic/macadamia nuts.png" alt="Macadamia Nuts" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Premium</span>
+        <h3>Macadamia Nuts</h3>
+        <p>Rich in healthy fats and antioxidants — a luxurious and nutritious snack.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,800 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Macadamia Nuts', 1800)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="nuts">
+      <img src="./pic/tiger nuts.jpg" alt="Tiger Nuts" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Premium</span>
+        <h3>Tiger Nuts</h3>
+        <p>Rich in protein and fiber — a healthy snack for any time of day.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,800 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Tiger Nuts', 1800)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="nuts">
+      <img src="./pic/Raw-Marconas-w-skins-550x550.jpg" alt="Marcona Nuts" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Premium</span>
+        <h3>Marcona Nuts</h3>
+        <p>Rich in healthy fats and antioxidants — a luxurious and nutritious snack.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,800 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Marcona Nuts', 1800)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="nuts">
+      <img src="./pic/fox nuts.jpg" alt="Fox Nuts" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Premium</span>
+        <h3>Fox Nuts</h3>
+        <p>Rich in protein and fiber — a healthy snack for any time of day.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,800 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Fox Nuts', 1800)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="nuts">
+      <img src="./pic/soy nuts.jpg" alt="Soy Nuts" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Premium</span>
+        <h3>Soy Nuts</h3>
+        <p>Rich in protein and fiber — a healthy snack for any time of day.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,800 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Soy Nuts', 1800)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="nuts">
+      <img src="./pic/brazil nuts.jfif" alt="Brazil Nuts" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Premium</span>
+        <h3>Brazil Nuts</h3>
+        <p>Rich in selenium — a powerful antioxidant that supports immune function.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,800 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Brazil Nuts', 1800)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="nuts">
+      <img src="./pic/afgan.jpg" alt="Pistachios" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Premium</span>
+        <h3>Afghan Pistachios</h3>
+        <p>Roasted and lightly salted — a snacking favorite full of fiber and protein.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,800 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Afghan Pistachios', 1800)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="nuts">
+      <img src="./pic/Whole-Cashews.webp" alt="Cashews" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Imported</span>
+        <h3>Whole Cashews</h3>
+        <p>Creamy, buttery cashews — perfect for eating raw or cooking desserts.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 2,100 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Whole Cashews', 2100)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DRIED FRUITS -->
+<section class="bg-white" data-category="dried">
+  <h2 class="section-title">Dried Fruits</h2>
+  <span class="gold-line"></span><br>
+  <div class="cards-grid">
+
+    <div class="card" data-category="dried">
+      <img src="./pic/mejdool_dates.webp" alt="Dates" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">New Arrival</span>
+        <h3>Medjool Dates</h3>
+        <p>Naturally sweet, soft and high in iron. A daily energy superfood.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 2,200 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Medjool Dates', 2200)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="dried">
+      <img src="./pic/dried appricot.jfif" alt="Apricots" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Hunza Special</span>
+        <h3>Dried Apricots</h3>
+        <p>Sun-dried apricots from Hunza — loaded with beta-carotene and fiber.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 780 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Dried Apricots', 780)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="dried">
+      <img src="./pic/raisins.jfif" alt="Raisins" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Popular</span>
+        <h3>Golden Raisins</h3>
+        <p>Sweet and juicy golden raisins great for baking and snacking.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 550 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Golden Raisins', 550)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="dried">
+      <img src="./pic/Anjeer-Medium-dry-fruit-nut-mixture.webp" alt="Figs" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Organic</span>
+        <h3>Dried Figs (Anjeer)</h3>
+        <p>Rich in calcium and iron — a traditional Pakistani health food.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,400 / 500g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Dried Figs (Anjeer)', 1400)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SEEDS & BERRIES -->
+<section class="bg-cream" data-category="seeds">
+  <h2 class="section-title">Seeds & Berries</h2>
+  <span class="gold-line"></span><br>
+  <div class="cards-grid">
+
+    <div class="card" data-category="seeds">
+      <img src="./pic/baked-pumpkin-seeds-500x375.jpg" alt="Pumpkin Seeds" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Super Seed</span>
+        <h3>Pumpkin Seeds</h3>
+        <p>Zinc-rich, roasted pumpkin seeds — a healthy crunchy snack anytime.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 680 / 250g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Pumpkin Seeds', 680)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="seeds">
+      <img src="./pic/pecan seeds.webp" alt="Pecan Seeds" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Superfood</span>
+        <h3>Pecan Seeds</h3>
+        <p>Rich in antioxidants and healthy fats — a delicious and nutritious snack.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,100 / 250g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Pecan Seeds', 1100)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="seeds">
+      <img src="./pic/sunflower.jfif" alt="Sunflower Seeds" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Superfood</span>
+        <h3>Sunflower Seeds</h3>
+        <p>Rich in vitamin E and magnesium — a delicious and nutritious snack.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,100 / 250g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Sunflower Seeds', 1100)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="seeds">
+      <img src="./pic/goji seeds.jfif" alt="Goji Berries" class="card-img">
+      <div class="card-body">
+        <span class="card-tag">Superfood</span>
+        <h3>Goji Berries</h3>
+        <p>Antioxidant-packed goji berries for immunity and anti-aging benefits.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="card-price">Rs. 1,100 / 250g</span>
+          <button class="add-to-cart-btn" onclick="addToCart(this, 'Goji Berries', 1100)">+ Cart</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <a href="index.html" class="nav-logo" style="font-size:1.4rem;">Nutri<span>Lux</span></a>
+      <p style="margin-top:10px;font-size:0.85rem;color:#c9a97a;">Pakistan's premium dry fruits brand — pure, fresh, and from the mountains.</p>
+    </div>
+    <div><h4>Quick Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="products.html">Products</a></li><li><a href="nutrition.html">Nutrition</a></li><li><a href="offers.html">Offers</a></li></ul></div>
+    <div><h4>Company</h4><ul><li><a href="gift-packs.html">Gift Packs</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="sitemap.html">Sitemap</a></li></ul></div>
+    <div><h4>Contact</h4><ul><li><a href="#">📞 0300-1234567</a></li><li><a href="#">✉️ info@nutrilux.pk</a></li><li><a href="#">📍 Karachi, Pakistan</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">© 2025 NutriLux. All rights reserved.</div>
+</footer>
+
+<script>
+  // ===== CART DATA =====
+  let cart = [];
+
+  // ===== ADD TO CART =====
+  function addToCart(btn, name, price) {
+    const existing = cart.find(i => i.name === name);
+    if (existing) {
+      existing.qty++;
+    } else {
+      cart.push({ name, price, qty: 1 });
+    }
+    updateCartUI();
+    showToast('✓ ' + name + ' cart mein add ho gaya!');
+
+    btn.textContent = '✓ Added';
+    btn.classList.add('added');
+    setTimeout(() => {
+      btn.textContent = '+ Cart';
+      btn.classList.remove('added');
+    }, 1200);
+  }
+
+  // ===== UPDATE CART UI =====
+  function updateCartUI() {
+    const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+    const totalPrice = cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+    document.getElementById('cartBadge').textContent = totalItems;
+
+    const itemsEl = document.getElementById('cartItems');
+    const emptyEl = document.getElementById('cartEmpty');
+    const footerEl = document.getElementById('cartFooter');
+
+    if (cart.length === 0) {
+      emptyEl.style.display = 'block';
+      footerEl.style.display = 'none';
+      itemsEl.innerHTML = '';
+      itemsEl.appendChild(emptyEl);
+      return;
+    }
+
+    emptyEl.style.display = 'none';
+    footerEl.style.display = 'block';
+    document.getElementById('cartTotal').textContent = 'Rs. ' + totalPrice.toLocaleString();
+
+    itemsEl.innerHTML = '';
+    cart.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'cart-item';
+      div.innerHTML = `
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">Rs. ${(item.price * item.qty).toLocaleString()}</div>
+        </div>
+        <div class="cart-qty-controls">
+          <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${idx}, +1)">+</button>
+        </div>
+        <button class="remove-btn" onclick="removeItem(${idx})" title="Hatao">✕</button>
+      `;
+      itemsEl.appendChild(div);
+    });
+  }
+
+  // ===== CHANGE QUANTITY =====
+  function changeQty(idx, delta) {
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    updateCartUI();
+  }
+
+  // ===== REMOVE ITEM =====
+  function removeItem(idx) {
+    cart.splice(idx, 1);
+    updateCartUI();
+  }
+
+  // ===== CLEAR CART =====
+  function clearCart() {
+    cart = [];
+    updateCartUI();
+  }
+
+  // ===== OPEN / CLOSE CART =====
+  function openCart() {
+    document.getElementById('cartSidebar').classList.add('open');
+    document.getElementById('cartOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeCart() {
+    document.getElementById('cartSidebar').classList.remove('open');
+    document.getElementById('cartOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // ===== CHECKOUT =====
+  function checkout() {
+    if (cart.length === 0) return;
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    let msg = 'NutriLux Order:\n\n';
+    cart.forEach(i => { msg += `• ${i.name} x${i.qty} = Rs. ${(i.price * i.qty).toLocaleString()}\n`; });
+    msg += `\nTotal: Rs. ${total.toLocaleString()}`;
+    alert(msg + '\n\nShukria! Hamara team aap se jald rabta karega. 📞 0300-1234567');
+    clearCart();
+    closeCart();
+  }
+
+  // ===== TOAST =====
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ===== FILTER TABS =====
+  function filterCards(category, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.querySelectorAll('section[data-category]').forEach(sec => {
+      if (category === 'all' || sec.dataset.category === category) {
+        sec.style.display = '';
+      } else {
+        sec.style.display = 'none';
+      }
+    });
+  }
+</script>
+</body>
+</html>
